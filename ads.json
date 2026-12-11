@@ -3,38 +3,39 @@
   "slides": [
     {
       "enabled": true,
-      "type": "image",
+      "badge": "Реклама",
       "imageUrl": "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/lux.webp",
+      "title": "Будівельний магазин «Люкс»",
       "action": "link",
-      "link": "tel:+380983009765"
+      "url": "tel:+380983009765"
     },
     {
       "enabled": true,
-      "type": "card",
       "badge": "Підтримка",
       "title": "💛 Підтримай розвиток проєкту",
-      "subtitle": "4441 1144 2816 1432 • Натисніть, щоб скопіювати",
+      "text": "4441 1144 2816 1432 • Натисніть, щоб скопіювати номер картки",
+      "cta": "Скопіювати",
       "action": "copy",
       "copyText": "4441 1144 2816 1432",
       "toastText": "✅ Номер картки 4441 1144 2816 1432 скопійовано!"
     },
     {
       "enabled": true,
-      "type": "card",
       "badge": "Реклама",
       "title": "📢 Тут може бути ваша реклама",
-      "subtitle": "Розміщення банерів • Пишіть у Telegram @Barmaster123",
+      "text": "Замовити розміщення банера • Написати у Telegram @Barmaster123",
+      "cta": "Telegram",
       "action": "link",
-      "link": "https://t.me/Barmaster123"
+      "url": "https://t.me/Barmaster123"
     },
     {
       "enabled": true,
-      "type": "card",
-      "badge": "Спільнота",
-      "title": "⚡ Оперативні новини та графіки",
-      "subtitle": "Підписуйтесь на канал @Barmaster123 у Telegram",
+      "badge": "Канал",
+      "title": "⚡ Оперативні графіки та новини",
+      "text": "Слідкуйте за оновленнями у каналі @Barmaster123",
+      "cta": "Підписатись",
       "action": "link",
-      "link": "https://t.me/Barmaster123"
+      "url": "https://t.me/Barmaster123"
     }
   ]
 }
