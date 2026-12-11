@@ -1,22 +1,40 @@
 {
-  "slot1": {
-    "enabled": true,
-    "imageUrl": "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/lux.webp",
-    "link": "tel:+380983009765"
-  },
-  "slot2": {
-    "enabled": false,
-    "imageUrl": "",
-    "link": ""
-  },
-  "slot3": {
-    "enabled": false,
-    "imageUrl": "",
-    "link": ""
-  },
-  "slot4": {
-    "enabled": false,
-    "imageUrl": "",
-    "link": ""
-  }
+  "intervalMs": 2000,
+  "slides": [
+    {
+      "enabled": true,
+      "type": "image",
+      "imageUrl": "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/lux.webp",
+      "action": "link",
+      "link": "tel:+380983009765"
+    },
+    {
+      "enabled": true,
+      "type": "card",
+      "badge": "Підтримка",
+      "title": "💛 Підтримай розвиток проєкту",
+      "subtitle": "4441 1144 2816 1432 • Натисніть, щоб скопіювати",
+      "action": "copy",
+      "copyText": "4441 1144 2816 1432",
+      "toastText": "✅ Номер картки 4441 1144 2816 1432 скопійовано!"
+    },
+    {
+      "enabled": true,
+      "type": "card",
+      "badge": "Реклама",
+      "title": "📢 Тут може бути ваша реклама",
+      "subtitle": "Розміщення банерів • Пишіть у Telegram @Barmaster123",
+      "action": "link",
+      "link": "https://t.me/Barmaster123"
+    },
+    {
+      "enabled": true,
+      "type": "card",
+      "badge": "Спільнота",
+      "title": "⚡ Оперативні новини та графіки",
+      "subtitle": "Підписуйтесь на канал @Barmaster123 у Telegram",
+      "action": "link",
+      "link": "https://t.me/Barmaster123"
+    }
+  ]
 }
