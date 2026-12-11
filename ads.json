@@ -1,0 +1,22 @@
+{
+  "slot1": {
+    "enabled": true,
+    "imageUrl": "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/lux.webp",
+    "link": "tel:+380983009765"
+  },
+  "slot2": {
+    "enabled": false,
+    "imageUrl": "",
+    "link": ""
+  },
+  "slot3": {
+    "enabled": false,
+    "imageUrl": "",
+    "link": ""
+  },
+  "slot4": {
+    "enabled": false,
+    "imageUrl": "",
+    "link": ""
+  }
+}
