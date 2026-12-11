@@ -342,8 +342,17 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-    .ad-slide { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-decoration: none; color: var(--text); min-height: 64px; }
-    .ad-slide-img { width: 100%; max-height: 120px; object-fit: cover; border-radius: 10px; display: block; }
+    .ad-slide {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 76px;
+      cursor: pointer;
+    }
+    .ad-slide-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; display: block; }
     .ad-info { display: flex; flex-direction: column; gap: 3px; }
     .ad-title { font-size: 0.98rem; font-weight: 700; color: #f8fafc; }
     .ad-desc { font-size: 0.84rem; color: #cbd5e1; }
@@ -487,8 +496,8 @@
 
     <div class="ad-card" id="adCard">
       <div class="ad-header">
-        <span>Реклама / Оголошення</span>
-        <span id="adCounter">1 / 1</span>
+        <span id="adBadgeLabel">Реклама / Оголошення</span>
+        <span id="adCounter">1 / 4</span>
       </div>
       <div id="adBody"></div>
       <div class="ad-dots" id="adDots"></div>
@@ -497,6 +506,7 @@
 
   <script>
     const API_BASE = "https://oblenergoniko.aleksandrstarodubec7.workers.dev";
+    const ADS_JSON_URL = "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/ads.json";
     const SUBQUEUES = ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "6.1", "6.2"];
 
     Object.keys(localStorage).forEach((k) => {
@@ -510,7 +520,7 @@
       schedule: "mk_cached_schedule_live",
       fullScheduleMap: "mk_full_schedule_map_v1",
       fullWorksMap: "mk_full_works_map_v1",
-      bannersCache: "mk_banners_cache_v1",
+      bannersCache: "mk_banners_cache_v2",
       addresses: "mk_saved_addresses_v2",
       settings: "mk_app_settings_v3",
       sentNotifs: "mk_sent_notifications_v1",
@@ -620,10 +630,11 @@
     window.addEventListener("pointerdown", () => {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass && !sharedAudioCtx) {
+        if (!AudioContextClass && !sharedAudioCtx) return;
+        if (!sharedAudioCtx) {
           sharedAudioCtx = new AudioContextClass();
         }
-        if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+        if (sharedAudioCtx.state === "suspended") {
           sharedAudioCtx.resume();
         }
       } catch (_) {}
@@ -724,7 +735,7 @@
       if (ok) {
         await showSystemNotification(
           "Сповіщення увімкнено • ГПВ Миколаїв",
-          "Ви отримуватимете повідомлення про зміни графіка та аварії",
+          "Ви отримуватимете повідомлення про зміни графіка та аварії у фоні",
           "perm_enabled"
         );
       }
@@ -1587,41 +1598,142 @@
       renderSchedule();
     };
 
-    let bannerSlides = [];
-    let bannerIndex = 0;
-    let bannerTimer = null;
     const DEFAULT_BANNERS = [
       {
-        title: "Місце для вашої реклами на Миколаївщині",
-        text: "Розміщення банерів та оголошень для жителів Миколаєва та області",
-        cta: "Детальніше",
-        url: "#settings"
+        enabled: true,
+        badge: "Реклама",
+        imageUrl: "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/lux.webp",
+        title: "Будівельний магазин «Люкс»",
+        action: "link",
+        url: "tel:+380983009765"
+      },
+      {
+        enabled: true,
+        badge: "Підтримка",
+        title: "💛 Підтримай розвиток проєкту",
+        text: "4441 1144 2816 1432 • Натисніть, щоб скопіювати номер картки",
+        cta: "Скопіювати",
+        action: "copy",
+        copyText: "4441 1144 2816 1432",
+        toastText: "✅ Номер картки 4441 1144 2816 1432 скопійовано!"
+      },
+      {
+        enabled: true,
+        badge: "Реклама",
+        title: "📢 Тут може бути ваша реклама",
+        text: "Замовити розміщення банера • Написати у Telegram @Barmaster123",
+        cta: "Telegram",
+        action: "link",
+        url: "https://t.me/Barmaster123"
+      },
+      {
+        enabled: true,
+        badge: "Канал",
+        title: "⚡ Оперативні графіки та новини",
+        text: "Слідкуйте за оновленнями у каналі @Barmaster123",
+        cta: "Підписатись",
+        action: "link",
+        url: "https://t.me/Barmaster123"
       }
     ];
+
+    let bannerSlides = DEFAULT_BANNERS.slice();
+    let bannerIndex = 0;
+    let bannerTimer = null;
+    let bannerIntervalMs = 2000;
+    let bannerPaused = false;
+
+    function showBannerToast(msg) {
+      let toast = document.getElementById("adCopyToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "adCopyToast";
+        toast.style.cssText =
+          "position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22c55e;color:#0f172a;font-weight:700;font-size:0.86rem;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:99999;transition:opacity 0.25s;";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = "1";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.style.opacity = "0";
+      }, 2400);
+    }
+
+    function copyCardNumber(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showBannerToast(toastMsg))
+          .catch(() => fallbackCopyText(text, toastMsg));
+      } else {
+        fallbackCopyText(text, toastMsg);
+      }
+    }
+
+    function fallbackCopyText(text, toastMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(ta);
+      showBannerToast(toastMsg);
+    }
+
+    function handleSlideAction(slide, e) {
+      if (slide.action === "copy" || slide.copyText) {
+        if (e && e.preventDefault) e.preventDefault();
+        const cardNum = slide.copyText || "4441 1144 2816 1432";
+        copyCardNumber(cardNum, slide.toastText || `✅ Номер картки ${cardNum} скопійовано!`);
+        return;
+      }
+      const href = slide.url || slide.link || "";
+      if (href === "#settings") {
+        if (e && e.preventDefault) e.preventDefault();
+        document.getElementById("settingsPanel").classList.add("open");
+        document.getElementById("settingsPanel").scrollIntoView({ behavior: "smooth" });
+      }
+    }
 
     function renderBannerSlide() {
       const body = document.getElementById("adBody");
       const dots = document.getElementById("adDots");
       const counter = document.getElementById("adCounter");
+      const badgeLabel = document.getElementById("adBadgeLabel");
       if (!bannerSlides.length) return;
 
       const slide = bannerSlides[bannerIndex % bannerSlides.length];
       counter.textContent = `${(bannerIndex % bannerSlides.length) + 1} / ${bannerSlides.length}`;
+      if (badgeLabel) {
+        badgeLabel.textContent = slide.badge || "Реклама / Оголошення";
+      }
+
       const href = slide.url || slide.link || "#";
       const targetAttr = href.startsWith("http") ? `target="_blank" rel="noopener noreferrer"` : "";
+      const imgSrc = slide.image || slide.imageUrl || "";
 
-      if (slide.image || slide.imageUrl) {
-        body.innerHTML = `<a class="ad-slide" href="${href}" ${targetAttr}><img class="ad-slide-img" src="${slide.image || slide.imageUrl}" alt="Банер" /></a>`;
+      if (imgSrc) {
+        body.innerHTML = `<a class="ad-slide" id="adActiveLink" href="${href}" ${targetAttr}><img class="ad-slide-img" src="${imgSrc}" alt="${slide.title || "Банер"}" /></a>`;
       } else {
         body.innerHTML = `
-          <a class="ad-slide" href="${href}" ${targetAttr}>
+          <a class="ad-slide" id="adActiveLink" href="${href}" ${targetAttr}>
             <div class="ad-info">
               <div class="ad-title">${slide.title || "Оголошення"}</div>
               <div class="ad-desc">${slide.text || slide.description || ""}</div>
             </div>
-            <span class="ad-cta">${slide.cta || "Перейти"}</span>
+            <span class="ad-cta">${slide.cta || (slide.action === "copy" ? "Скопіювати" : "Перейти")}</span>
           </a>
         `;
+      }
+
+      const activeLink = document.getElementById("adActiveLink");
+      if (activeLink) {
+        activeLink.onclick = (e) => handleSlideAction(slide, e);
       }
 
       dots.innerHTML = "";
@@ -1638,32 +1750,64 @@
       }
     }
 
+    function restartBannerLoop() {
+      if (bannerTimer) clearInterval(bannerTimer);
+      if (bannerSlides.length > 1) {
+        bannerTimer = setInterval(() => {
+          if (!bannerPaused) {
+            bannerIndex = (bannerIndex + 1) % bannerSlides.length;
+            renderBannerSlide();
+          }
+        }, bannerIntervalMs);
+      }
+    }
+
+    const adCardEl = document.getElementById("adCard");
+    if (adCardEl) {
+      adCardEl.addEventListener("touchstart", () => { bannerPaused = true; }, { passive: true });
+      adCardEl.addEventListener("touchend", () => { setTimeout(() => { bannerPaused = false; }, 1200); }, { passive: true });
+      adCardEl.addEventListener("mouseenter", () => { bannerPaused = true; });
+      adCardEl.addEventListener("mouseleave", () => { bannerPaused = false; });
+    }
+
     async function loadBanners() {
-      let intervalSec = 6;
+      bannerIntervalMs = 2000;
       try {
-        const resp = await fetch(`${API_BASE}/banners.json`);
+        const resp = await fetch(`${ADS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error("Network error");
         const cfg = await resp.json();
         saveJsonStorage(STORAGE_KEYS.bannersCache, cfg);
-        if (cfg && Number(cfg.intervalSeconds) > 0) intervalSec = Number(cfg.intervalSeconds);
-        bannerSlides = cfg && Array.isArray(cfg.slides) && cfg.slides.length > 0 ? cfg.slides : DEFAULT_BANNERS;
+
+        if (cfg && Number(cfg.intervalMs) > 0) {
+          bannerIntervalMs = Number(cfg.intervalMs);
+        } else if (cfg && Number(cfg.intervalSeconds) > 0) {
+          bannerIntervalMs = Number(cfg.intervalSeconds) * 1000;
+        }
+
+        if (cfg && Array.isArray(cfg.slides)) {
+          const active = cfg.slides.filter((s) => s && s.enabled !== false);
+          bannerSlides = active.length > 0 ? active : DEFAULT_BANNERS.slice();
+        } else {
+          bannerSlides = DEFAULT_BANNERS.slice();
+        }
       } catch (_) {
         const cachedCfg = loadJsonStorage(STORAGE_KEYS.bannersCache, null);
-        if (cachedCfg && Number(cachedCfg.intervalSeconds) > 0) intervalSec = Number(cachedCfg.intervalSeconds);
-        bannerSlides = cachedCfg && Array.isArray(cachedCfg.slides) && cachedCfg.slides.length > 0
-          ? cachedCfg.slides
-          : DEFAULT_BANNERS;
+        if (cachedCfg && Number(cachedCfg.intervalMs) > 0) {
+          bannerIntervalMs = Number(cachedCfg.intervalMs);
+        } else if (cachedCfg && Number(cachedCfg.intervalSeconds) > 0) {
+          bannerIntervalMs = Number(cachedCfg.intervalSeconds) * 1000;
+        }
+        if (cachedCfg && Array.isArray(cachedCfg.slides)) {
+          const active = cachedCfg.slides.filter((s) => s && s.enabled !== false);
+          bannerSlides = active.length > 0 ? active : DEFAULT_BANNERS.slice();
+        } else {
+          bannerSlides = DEFAULT_BANNERS.slice();
+        }
       }
 
       bannerIndex = 0;
       renderBannerSlide();
-      if (bannerTimer) clearInterval(bannerTimer);
-      if (bannerSlides.length > 1) {
-        bannerTimer = setInterval(() => {
-          bannerIndex = (bannerIndex + 1) % bannerSlides.length;
-          renderBannerSlide();
-        }, intervalSec * 1000);
-      }
+      restartBannerLoop();
     }
 
     function updateClockAndCountdown() {
