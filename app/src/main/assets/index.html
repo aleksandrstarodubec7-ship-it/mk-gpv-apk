@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Миколаївобленерго — Графік відключень (ГПВ)</title>
   <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="/manifest.json" />
   <style>
     :root {
       --bg: #0f172a;
@@ -34,7 +31,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 16px;
+      padding: 16px 16px 175px 16px;
     }
     .container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .header {
@@ -63,19 +60,6 @@
       color: #fde047;
       border-color: rgba(234, 179, 8, 0.4);
     }
-    .perm-bar {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: none;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .perm-bar.show { display: flex; }
-    .perm-text { font-size: 0.88rem; color: #e2e8f0; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -326,18 +310,33 @@
       padding: 0 10px;
       font-weight: 600;
     }
+
+    .ad-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      padding: 8px 12px 10px 12px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+    }
     .ad-card {
+      max-width: 980px;
+      margin: 0 auto;
       background: linear-gradient(135deg, #1e293b 0%, #172033 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-radius: 14px;
+      padding: 8px 12px;
     }
     .ad-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.72rem;
+      margin-bottom: 5px;
+      font-size: 0.68rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -346,29 +345,29 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
-      min-height: 76px;
+      min-height: 58px;
       cursor: pointer;
     }
-    .ad-slide-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; display: block; }
-    .ad-info { display: flex; flex-direction: column; gap: 3px; }
-    .ad-title { font-size: 0.98rem; font-weight: 700; color: #f8fafc; }
-    .ad-desc { font-size: 0.84rem; color: #cbd5e1; }
+    .ad-slide-img { width: 100%; max-height: 82px; object-fit: cover; border-radius: 8px; display: block; }
+    .ad-info { display: flex; flex-direction: column; gap: 2px; }
+    .ad-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+    .ad-desc { font-size: 0.78rem; color: #cbd5e1; }
     .ad-cta {
       flex-shrink: 0;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 7px 12px;
+      border-radius: 9px;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--accent);
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-weight: 700;
     }
-    .ad-dots { display: flex; gap: 6px; margin-top: 10px; justify-content: center; }
-    .ad-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; border: none; padding: 0; }
-    .ad-dot.active { background: var(--accent); width: 20px; border-radius: 999px; }
+    .ad-dots { display: flex; gap: 5px; margin-top: 6px; justify-content: center; }
+    .ad-dot { width: 7px; height: 7px; border-radius: 50%; background: #475569; border: none; padding: 0; }
+    .ad-dot.active { background: var(--accent); width: 18px; border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -380,11 +379,6 @@
         <button class="btn-ghost" id="btnRefreshNow">↻ Оновити</button>
         <button class="btn-ghost" id="btnToggleSettings">⚙ Налаштування</button>
       </div>
-    </div>
-
-    <div class="perm-bar" id="permBar">
-      <div class="perm-text">🔔 Увімкніть сповіщення, щоб отримувати попередження про зміни графіка та аварії у фоні.</div>
-      <button class="btn-primary" id="btnEnablePerm" style="height: 34px; font-size: 0.84rem;">Дозволити сповіщення</button>
     </div>
 
     <div class="card settings-panel" id="settingsPanel">
@@ -441,7 +435,7 @@
       <div class="settings-grid">
         <label class="check-row">
           <input type="checkbox" id="optAutoRefresh" checked />
-          <span>Автооновлення кожні 5 хв</span>
+          <span>Автооновлення щохвилини (у фоні та додатку)</span>
         </label>
 
         <div class="quiet-box">
@@ -490,10 +484,12 @@
         <span><i class="dot g"></i> Світло є</span>
         <span><i class="dot p"></i> Заплановане</span>
         <span><i class="dot r"></i> Актуальне</span>
-        <span><i class="dot y"></i> Можливе відключення</span>
+        <span><i class="dot y"></i> Можливе відключення / підключення</span>
       </div>
     </div>
+  </div>
 
+  <div class="ad-dock" id="adDock">
     <div class="ad-card" id="adCard">
       <div class="ad-header">
         <span id="adBadgeLabel">Реклама / Оголошення</span>
@@ -509,12 +505,6 @@
     const ADS_JSON_URL = "https://raw.githubusercontent.com/aleksandrstarodubec7-ship-it/mk-gpv-apk/main/ads.json";
     const SUBQUEUES = ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "6.1", "6.2"];
 
-    Object.keys(localStorage).forEach((k) => {
-      if (k.startsWith("mk_cached_schedule_")) {
-        localStorage.removeItem(k);
-      }
-    });
-
     const STORAGE_KEYS = {
       queue: "mk_selected_queue",
       schedule: "mk_cached_schedule_live",
@@ -523,8 +513,7 @@
       bannersCache: "mk_banners_cache_v2",
       addresses: "mk_saved_addresses_v2",
       settings: "mk_app_settings_v3",
-      sentNotifs: "mk_sent_notifications_v1",
-      notifGranted: "mk_notif_permission_granted_v1"
+      sentNotifs: "mk_sent_notifications_v1"
     };
 
     let settings = loadSettings();
@@ -536,8 +525,6 @@
     let lastSyncedLabel = "";
     let changedSlotIndices = new Set();
     let activeDay = "today";
-    let swRegistration = null;
-    let sharedAudioCtx = null;
 
     const selFilii = document.getElementById("selFilii");
     const selNs = document.getElementById("selNs");
@@ -549,7 +536,6 @@
     const addrText = document.getElementById("addrText");
     const queueTags = document.getElementById("queueTags");
     const notifyStatus = document.getElementById("notifyStatus");
-    const permBar = document.getElementById("permBar");
 
     function loadJsonStorage(key, fallback) {
       try {
@@ -575,7 +561,7 @@
 
     function saveSettings() {
       saveJsonStorage(STORAGE_KEYS.settings, settings);
-      syncConfigToWorker();
+      syncConfigToAndroid();
     }
 
     function isQuietTimeNow() {
@@ -598,48 +584,6 @@
       return curMins >= startMins || curMins < endMins;
     }
 
-    function playNotificationBeep() {
-      if (isQuietTimeNow()) return;
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!sharedAudioCtx) {
-          sharedAudioCtx = new AudioContextClass();
-        }
-        if (sharedAudioCtx.state === "suspended") {
-          sharedAudioCtx.resume();
-        }
-        const now = sharedAudioCtx.currentTime;
-        const notes = [880, 1174.66];
-        notes.forEach((freq, i) => {
-          const osc = sharedAudioCtx.createOscillator();
-          const gain = sharedAudioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + i * 0.14);
-          gain.gain.setValueAtTime(0.001, now + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.32, now + i * 0.14 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
-          osc.connect(gain);
-          gain.connect(sharedAudioCtx.destination);
-          osc.start(now + i * 0.14);
-          osc.stop(now + i * 0.14 + 0.2);
-        });
-      } catch (_) {}
-    }
-
-    window.addEventListener("pointerdown", () => {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass && !sharedAudioCtx) return;
-        if (!sharedAudioCtx) {
-          sharedAudioCtx = new AudioContextClass();
-        }
-        if (sharedAudioCtx.state === "suspended") {
-          sharedAudioCtx.resume();
-        }
-      } catch (_) {}
-    }, { once: true });
-
     function loadSavedAddresses() {
       const arr = loadJsonStorage(STORAGE_KEYS.addresses, []);
       return Array.isArray(arr) ? arr : [];
@@ -648,6 +592,7 @@
     function saveSavedAddresses() {
       saveJsonStorage(STORAGE_KEYS.addresses, savedAddresses);
       renderSavedAddresses();
+      syncConfigToAndroid();
     }
 
     function loadSentNotifs() {
@@ -659,148 +604,38 @@
       saveJsonStorage(STORAGE_KEYS.sentNotifs, sentNotifs);
     }
 
-    function syncConfigToWorker() {
+    function syncConfigToAndroid() {
       const matchedAddr = savedAddresses.find((a) => a.gpv === selectedQueue) || savedAddresses[0] || null;
       const payload = {
         queue: selectedQueue,
         domId: matchedAddr ? matchedAddr.domId : "",
         branchId: matchedAddr ? matchedAddr.branchId : "",
+        addrLabel: matchedAddr ? matchedAddr.label : "",
+        autoRefresh: Boolean(settings.autoRefresh),
         quietEnabled: Boolean(settings.quietEnabled),
         quietStart: settings.quietStart || "22:00",
         quietEnd: settings.quietEnd || "08:00"
       };
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: "SYNC_CONFIG", payload });
-      }
-      if (swRegistration && swRegistration.active) {
-        swRegistration.active.postMessage({ type: "SYNC_CONFIG", payload });
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveMonitorConfig === "function") {
+        window.AndroidBridge.saveMonitorConfig(JSON.stringify(payload));
       }
     }
-
-    async function setupServiceWorkerAndBackground() {
-      if (!("serviceWorker" in navigator)) return;
-      try {
-        swRegistration = await navigator.serviceWorker.register("/sw.js");
-        await navigator.serviceWorker.ready;
-        syncConfigToWorker();
-        if ("periodicSync" in swRegistration) {
-          try {
-            await swRegistration.periodicSync.register("mk-gpv-bg-check", {
-              minInterval: 15 * 60 * 1000
-            });
-          } catch (_) {}
-        }
-      } catch (_) {}
-    }
-
-    function updatePermissionBanner() {
-      if (!("Notification" in window)) {
-        permBar.classList.remove("show");
-        return;
-      }
-      if (Notification.permission === "granted") {
-        localStorage.setItem(STORAGE_KEYS.notifGranted, "1");
-        permBar.classList.remove("show");
-      } else if (Notification.permission === "default") {
-        permBar.classList.add("show");
-      } else {
-        permBar.classList.remove("show");
-      }
-    }
-
-    async function requestNotificationAccess() {
-      if (!("Notification" in window)) return false;
-      if (Notification.permission === "granted") {
-        localStorage.setItem(STORAGE_KEYS.notifGranted, "1");
-        updatePermissionBanner();
-        return true;
-      }
-      if (Notification.permission === "default") {
-        try {
-          const perm = await Notification.requestPermission();
-          if (perm === "granted") {
-            localStorage.setItem(STORAGE_KEYS.notifGranted, "1");
-            updatePermissionBanner();
-            syncConfigToWorker();
-            return true;
-          }
-        } catch (_) {}
-      }
-      updatePermissionBanner();
-      return false;
-    }
-
-    document.getElementById("btnEnablePerm").onclick = async () => {
-      const ok = await requestNotificationAccess();
-      if (ok) {
-        await showSystemNotification(
-          "Сповіщення увімкнено • ГПВ Миколаїв",
-          "Ви отримуватимете повідомлення про зміни графіка та аварії у фоні",
-          "perm_enabled"
-        );
-      }
-    };
-
-    window.addEventListener("load", () => {
-      updatePermissionBanner();
-      if ("Notification" in window && Notification.permission === "default") {
-        requestNotificationAccess();
-        const autoAskOnFirstTouch = async () => {
-          window.removeEventListener("pointerdown", autoAskOnFirstTouch);
-          await requestNotificationAccess();
-        };
-        window.addEventListener("pointerdown", autoAskOnFirstTouch, { once: true });
-      }
-    });
 
     function closeSettingsAndGoHome() {
       document.getElementById("settingsPanel").classList.remove("open");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      syncConfigToWorker();
+      syncConfigToAndroid();
       loadSchedule();
       loadWorks();
     }
 
     async function showSystemNotification(title, body, tag) {
-      if (!("Notification" in window)) {
-        if (notifyStatus) notifyStatus.textContent = "Цей пристрій не підтримує сповіщення.";
-        return false;
-      }
-      if (Notification.permission !== "granted") {
-        const granted = await requestNotificationAccess();
-        if (!granted) {
-          if (notifyStatus) notifyStatus.textContent = "Дозвіл на сповіщення заблоковано в налаштуваннях телефону.";
-          return false;
-        }
-      }
-
-      const isSilent = isQuietTimeNow();
-      playNotificationBeep();
-
-      const options = {
-        body,
-        tag: tag || "mk_gpv_notice",
-        icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png",
-        badge: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png",
-        silent: isSilent,
-        vibrate: isSilent ? [] : [250, 120, 250],
-        renotify: true
-      };
-      try {
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.ready;
-          if (reg && reg.showNotification) {
-            await reg.showNotification(title, options);
-            return true;
-          }
-        }
-      } catch (_) {}
-      try {
-        new Notification(title, options);
+      if (isQuietTimeNow() && !String(tag || "").startsWith("test_")) return false;
+      if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === "function") {
+        window.AndroidBridge.showNotification(title, body);
         return true;
-      } catch (_) {
-        return false;
       }
+      return false;
     }
 
     function normalizeState(st) {
@@ -830,7 +665,7 @@
       const norm = normalizeState(st);
       if (norm === "red") return "Актуальне відключення";
       if (norm === "planned") return "Заплановане відключення";
-      if (norm === "yellow") return "Можливе відключення";
+      if (norm === "yellow") return "Можливе відключення / підключення";
       return "Є світло";
     }
 
@@ -933,8 +768,36 @@
         badge.textContent =
           scheduleData && scheduleData.source === "off.energy.mk.ua"
             ? "Офіційні дані • off.energy.mk.ua"
-            : "Резервний графік";
+            : "Дані • off.energy.mk.ua";
       }
+    }
+
+    function extractTomorrowBlock(data) {
+      if (!data || typeof data !== "object") return null;
+      const direct = data.tomorrow || data.nextDay || data.tomorrowSchedule || data.next_day;
+      if (direct) {
+        if (Array.isArray(direct) && direct.length >= 24) {
+          return { [selectedQueue]: direct };
+        }
+        if (typeof direct === "object" && Object.keys(direct).length > 0) {
+          return direct;
+        }
+      }
+      if (Array.isArray(data.days) && data.days.length > 1 && data.days[1]) {
+        return data.days[1];
+      }
+      if (Array.isArray(data.schedules) && data.schedules.length > 1 && data.schedules[1]) {
+        return data.schedules[1];
+      }
+      return null;
+    }
+
+    function hasValidTomorrow(data) {
+      const tm = extractTomorrowBlock(data);
+      if (!tm) return false;
+      if (Array.isArray(tm)) return tm.length > 0;
+      const qSlots = tm[selectedQueue] || Object.values(tm)[0];
+      return Array.isArray(qSlots) && qSlots.length > 0;
     }
 
     function applyCachedScheduleFallback() {
@@ -993,7 +856,6 @@
         del.onclick = () => {
           savedAddresses.splice(idx, 1);
           saveSavedAddresses();
-          syncConfigToWorker();
           loadWorks();
         };
 
@@ -1039,12 +901,11 @@
 
     function detectOutageCapsTitle(w) {
       return isEmergencyWork(w)
-        ? "додано АВАРІЙНЕ відключеня за вашою адресою"
-        : "додано ЗАПЛАНОВАНЕ відключеня за вашою адресою";
+        ? "додано АВАРІЙНІ відключення"
+        : "додано ЗАПЛАНОВАНІ відключення";
     }
 
     function sendOnceNotification(uniqueKey, title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
       if (sentNotifs[uniqueKey]) return;
       sentNotifs[uniqueKey] = Date.now();
       saveSentNotifs();
@@ -1053,29 +914,11 @@
 
     function processWorkNotifications(items) {
       if (!Array.isArray(items) || !items.length) return;
-      const now = new Date();
-      const nowMs = now.getTime();
-      const oneDayMs = 24 * 60 * 60 * 1000;
-
       items.forEach((w) => {
         const capsTitle = detectOutageCapsTitle(w);
-        const startDate = parseDateObj(w.startAt);
         const fingerprint = `${selectedQueue}_${w.id || ""}_${capsTitle}_${w.startAt || ""}_${w.reason || ""}`;
         const body = `${w.reason || "Перерва в електропостачанні"} (${formatUaDateTime(w.startAt)} – ${formatUaDateTime(w.finishAt)})`;
-
-        if (startDate) {
-          const startMs = startDate.getTime();
-          if (startMs - nowMs <= oneDayMs) {
-            sendOnceNotification(`soon_${fingerprint}`, capsTitle, body);
-            return;
-          }
-          const dayBefore = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() - 1, 8, 0, 0, 0);
-          if (nowMs >= dayBefore.getTime() && nowMs < startMs) {
-            sendOnceNotification(`daybefore_${fingerprint}`, capsTitle, body);
-          }
-        } else {
-          sendOnceNotification(`update_${fingerprint}`, capsTitle, body);
-        }
+        sendOnceNotification(`work_${fingerprint}`, capsTitle, body);
       });
     }
 
@@ -1094,15 +937,22 @@
         const sig = `gpv_change_${schedId || "today"}_${selectedQueue}_${nextSlots.join("")}`;
         sendOnceNotification(
           sig,
-          `Змінено графік відключень (ГПВ) • Підчерга ${selectedQueue}`,
-          `Оновлено інтервали: ${newlyChanged.slice(0, 6).join(", ")}`
+          "Зміна по вашій підгрупі",
+          `Підчерга ${selectedQueue}: оновлено інтервали ${newlyChanged.slice(0, 6).join(", ")}`
         );
       }
     }
 
     function getSlotsForDay(dayKey) {
-      if (!scheduleData || !scheduleData[dayKey]) return Array(48).fill("green");
-      const raw = scheduleData[dayKey][selectedQueue] || Array(48).fill("green");
+      if (!scheduleData) return Array(48).fill("green");
+      if (dayKey === "tomorrow") {
+        const tm = extractTomorrowBlock(scheduleData);
+        if (!tm) return Array(48).fill("green");
+        const rawTm = Array.isArray(tm) ? tm : (tm[selectedQueue] || Object.values(tm)[0] || Array(48).fill("green"));
+        return rawTm.map(normalizeState);
+      }
+      if (!scheduleData.today) return Array(48).fill("green");
+      const raw = scheduleData.today[selectedQueue] || Array(48).fill("green");
       return raw.map(normalizeState);
     }
 
@@ -1124,7 +974,7 @@
           : curState === "planned"
             ? `Підчерга ${selectedQueue}: Заплановане відключення`
             : curState === "yellow"
-              ? `Підчерга ${selectedQueue}: Можливе відключення`
+              ? `Підчерга ${selectedQueue}: Можливе відключення / підключення`
               : `Підчерга ${selectedQueue}: Світло є`;
 
       let nextIdx = -1;
@@ -1149,7 +999,7 @@
             : nextSt === "planned"
               ? "заплановане вимкнення"
               : nextSt === "yellow"
-                ? "можливе вимкнення"
+                ? "можливе відключення / підключення"
                 : "ввімкнення";
         sub.textContent = `Наступна зміна (${nextLabel}) о ${nextTimeStr} • Залишилось: ${formatCountdownText(targetDate, now)}${offlineNote}`;
       } else {
@@ -1182,7 +1032,7 @@
             : st === "planned"
               ? "Заплановане"
               : st === "yellow"
-                ? "Можливе"
+                ? "Можливе відкл./підкл."
                 : "Є світло";
         const nowPrefix = isNow ? "Зараз • " : "";
         div.innerHTML = `${formatSlotTime(idx)}<span class="slot-state">${nowPrefix}${stateLabel}</span>`;
@@ -1200,7 +1050,9 @@
       }
 
       try {
-        const resp = await fetch(`${API_BASE}/schedule?queue=${encodeURIComponent(selectedQueue)}&_=${Date.now()}`);
+        const resp = await fetch(`${API_BASE}/schedule?queue=${encodeURIComponent(selectedQueue)}&include_tomorrow=1&_=${Date.now()}`, {
+          cache: "no-store"
+        });
         if (!resp.ok) throw new Error("Network error");
         const data = await resp.json();
 
@@ -1223,19 +1075,28 @@
         saveJsonStorage(STORAGE_KEYS.schedule, { scheduleIds: data.scheduleIds || [], byQueue });
 
         const tabTomorrow = document.getElementById("tabTomorrow");
-        if (data.tomorrow) {
+        if (hasValidTomorrow(data)) {
           tabTomorrow.disabled = false;
           tabTomorrow.textContent = "Завтра";
+          const tomorrowSlots = getSlotsForDay("tomorrow");
+          const tomorrowSig = `tomorrow_added_${new Date().toISOString().slice(0, 10)}_${selectedQueue}_${tomorrowSlots.join("")}`;
+          sendOnceNotification(
+            tomorrowSig,
+            "Додано графік на завтра",
+            `Оприлюднено графік відключень на завтра для підчерги ${selectedQueue}`
+          );
         } else {
           tabTomorrow.disabled = true;
           tabTomorrow.textContent = "Завтра (ще не оприлюднено)";
           activeDay = "today";
+          document.getElementById("tabToday").classList.add("active");
+          tabTomorrow.classList.remove("active");
         }
         renderSchedule();
       } catch (_) {
         applyCachedScheduleFallback();
         const tabTomorrow = document.getElementById("tabTomorrow");
-        if (scheduleData && scheduleData.tomorrow) {
+        if (scheduleData && hasValidTomorrow(scheduleData)) {
           tabTomorrow.disabled = false;
           tabTomorrow.textContent = "Завтра";
         } else {
@@ -1318,7 +1179,7 @@
         if (matchedAddr && matchedAddr.domId) params.set("house_id", matchedAddr.domId);
         if (matchedAddr && matchedAddr.branchId) params.set("branch", matchedAddr.branchId);
 
-        const resp = await fetch(`${API_BASE}/works?${params.toString()}&_=${Date.now()}`);
+        const resp = await fetch(`${API_BASE}/works?${params.toString()}&_=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error("Network error");
         const data = await resp.json();
 
@@ -1532,19 +1393,14 @@
 
     document.getElementById("btnTestNotify").onclick = async () => {
       notifyStatus.textContent = "Надсилаємо тестове сповіщення...";
-      const quietNow = isQuietTimeNow();
       const ok = await showSystemNotification(
-        `Змінено графік відключень (ГПВ) • Підчерга ${selectedQueue}`,
-        quietNow
-          ? `Тестове сповіщення (зараз діє тихий режим ${settings.quietStart}–${settings.quietEnd})`
-          : "Тестове сповіщення зі звуком",
+        "Зміна по вашій підгрупі",
+        `Тестове сповіщення для підчерги ${selectedQueue}`,
         "test_notify_" + Date.now()
       );
-      if (ok) {
-        notifyStatus.textContent = quietNow
-          ? `Надіслано без звуку (зараз діє тихий режим ${settings.quietStart}–${settings.quietEnd}).`
-          : "Надіслано зі звуком — перевірте шторку зверху.";
-      }
+      notifyStatus.textContent = ok
+        ? "Надіслано — перевірте шторку сповіщень зверху."
+        : "Не вдалося надіслати (перевірте дозвіл на сповіщення у налаштуваннях телефону).";
     };
 
     optAutoRefresh.onchange = () => {
@@ -1591,7 +1447,7 @@
       renderSchedule();
     };
     document.getElementById("tabTomorrow").onclick = () => {
-      if (!scheduleData || !scheduleData.tomorrow) return;
+      if (!scheduleData || !hasValidTomorrow(scheduleData)) return;
       activeDay = "tomorrow";
       document.getElementById("tabTomorrow").classList.add("active");
       document.getElementById("tabToday").classList.remove("active");
@@ -1640,7 +1496,7 @@
     let bannerSlides = DEFAULT_BANNERS.slice();
     let bannerIndex = 0;
     let bannerTimer = null;
-    let bannerIntervalMs = 2000;
+    let bannerIntervalMs = 10000;
     let bannerPaused = false;
 
     function showBannerToast(msg) {
@@ -1649,7 +1505,7 @@
         toast = document.createElement("div");
         toast.id = "adCopyToast";
         toast.style.cssText =
-          "position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22c55e;color:#0f172a;font-weight:700;font-size:0.86rem;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:99999;transition:opacity 0.25s;";
+          "position:fixed;bottom:145px;left:50%;transform:translateX(-50%);background:#22c55e;color:#0f172a;font-weight:700;font-size:0.86rem;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:99999;transition:opacity 0.25s;white-space:nowrap;";
         document.body.appendChild(toast);
       }
       toast.textContent = msg;
@@ -1657,7 +1513,7 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => {
         toast.style.opacity = "0";
-      }, 2400);
+      }, 2500);
     }
 
     function copyCardNumber(text, toastMsg) {
@@ -1686,17 +1542,34 @@
     }
 
     function handleSlideAction(slide, e) {
+      if (e && e.preventDefault) e.preventDefault();
+
       if (slide.action === "copy" || slide.copyText) {
-        if (e && e.preventDefault) e.preventDefault();
         const cardNum = slide.copyText || "4441 1144 2816 1432";
         copyCardNumber(cardNum, slide.toastText || `✅ Номер картки ${cardNum} скопійовано!`);
         return;
       }
-      const href = slide.url || slide.link || "";
-      if (href === "#settings") {
-        if (e && e.preventDefault) e.preventDefault();
+
+      const rawHref = (slide.url || slide.link || "").trim();
+      if (!rawHref || rawHref === "#") return;
+
+      if (rawHref === "#settings") {
         document.getElementById("settingsPanel").classList.add("open");
         document.getElementById("settingsPanel").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      let targetUrl = rawHref;
+      if (/^\+?\d[\d\s\-()]{6,}$/.test(rawHref)) {
+        targetUrl = "tel:" + rawHref.replace(/[^\d+]/g, "");
+      } else if (rawHref.startsWith("@")) {
+        targetUrl = "https://t.me/" + rawHref.slice(1);
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
+        window.AndroidBridge.openUrl(targetUrl);
+      } else {
+        window.location.href = targetUrl;
       }
     }
 
@@ -1714,14 +1587,13 @@
       }
 
       const href = slide.url || slide.link || "#";
-      const targetAttr = href.startsWith("http") ? `target="_blank" rel="noopener noreferrer"` : "";
       const imgSrc = slide.image || slide.imageUrl || "";
 
       if (imgSrc) {
-        body.innerHTML = `<a class="ad-slide" id="adActiveLink" href="${href}" ${targetAttr}><img class="ad-slide-img" src="${imgSrc}" alt="${slide.title || "Банер"}" /></a>`;
+        body.innerHTML = `<a class="ad-slide" id="adActiveLink" href="${href}"><img class="ad-slide-img" src="${imgSrc}" alt="${slide.title || "Банер"}" /></a>`;
       } else {
         body.innerHTML = `
-          <a class="ad-slide" id="adActiveLink" href="${href}" ${targetAttr}>
+          <a class="ad-slide" id="adActiveLink" href="${href}">
             <div class="ad-info">
               <div class="ad-title">${slide.title || "Оголошення"}</div>
               <div class="ad-desc">${slide.text || slide.description || ""}</div>
@@ -1744,6 +1616,7 @@
           d.onclick = () => {
             bannerIndex = idx;
             renderBannerSlide();
+            restartBannerLoop();
           };
           dots.appendChild(d);
         });
@@ -1765,38 +1638,36 @@
     const adCardEl = document.getElementById("adCard");
     if (adCardEl) {
       adCardEl.addEventListener("touchstart", () => { bannerPaused = true; }, { passive: true });
-      adCardEl.addEventListener("touchend", () => { setTimeout(() => { bannerPaused = false; }, 1200); }, { passive: true });
+      adCardEl.addEventListener("touchend", () => { setTimeout(() => { bannerPaused = false; }, 2500); }, { passive: true });
       adCardEl.addEventListener("mouseenter", () => { bannerPaused = true; });
       adCardEl.addEventListener("mouseleave", () => { bannerPaused = false; });
     }
 
     async function loadBanners() {
-      bannerIntervalMs = 2000;
+      bannerIntervalMs = 10000;
       try {
         const resp = await fetch(`${ADS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error("Network error");
         const cfg = await resp.json();
         saveJsonStorage(STORAGE_KEYS.bannersCache, cfg);
 
-        if (cfg && Number(cfg.intervalMs) > 0) {
+        if (cfg && Number(cfg.intervalMs) >= 5000) {
           bannerIntervalMs = Number(cfg.intervalMs);
-        } else if (cfg && Number(cfg.intervalSeconds) > 0) {
+        } else if (cfg && Number(cfg.intervalSeconds) >= 5) {
           bannerIntervalMs = Number(cfg.intervalSeconds) * 1000;
         }
 
         if (cfg && Array.isArray(cfg.slides)) {
           const active = cfg.slides.filter((s) => s && s.enabled !== false);
           bannerSlides = active.length > 0 ? active : DEFAULT_BANNERS.slice();
+        } else if (Array.isArray(cfg)) {
+          const active = cfg.filter((s) => s && s.enabled !== false);
+          bannerSlides = active.length > 0 ? active : DEFAULT_BANNERS.slice();
         } else {
           bannerSlides = DEFAULT_BANNERS.slice();
         }
       } catch (_) {
         const cachedCfg = loadJsonStorage(STORAGE_KEYS.bannersCache, null);
-        if (cachedCfg && Number(cachedCfg.intervalMs) > 0) {
-          bannerIntervalMs = Number(cachedCfg.intervalMs);
-        } else if (cachedCfg && Number(cachedCfg.intervalSeconds) > 0) {
-          bannerIntervalMs = Number(cachedCfg.intervalSeconds) * 1000;
-        }
         if (cachedCfg && Array.isArray(cachedCfg.slides)) {
           const active = cachedCfg.slides.filter((s) => s && s.enabled !== false);
           bannerSlides = active.length > 0 ? active : DEFAULT_BANNERS.slice();
@@ -1827,26 +1698,27 @@
     }
 
     applyCachedScheduleFallback();
-    setupServiceWorkerAndBackground();
+    syncConfigToAndroid();
     renderSavedAddresses();
     renderQueueButtons();
     renderSchedule();
     updateClockAndCountdown();
     setInterval(updateClockAndCountdown, 1000);
+
     setInterval(() => {
       renderSchedule();
       if (settings.autoRefresh) {
         loadSchedule();
         loadWorks();
       }
-    }, 300000);
+    }, 60000);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         loadSchedule();
         loadWorks();
       } else {
-        syncConfigToWorker();
+        syncConfigToAndroid();
       }
     });
 
