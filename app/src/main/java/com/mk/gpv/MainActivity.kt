@@ -11,6 +11,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -19,14 +21,21 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var batteryDialogOpenedThisSession = false
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        checkAndPromptBatteryOptimization()
+    }
 
     companion object {
         const val CHANNEL_ALERTS = "gpv_alerts_channel"
@@ -41,7 +50,6 @@ class MainActivity : AppCompatActivity() {
         window.navigationBarColor = android.graphics.Color.parseColor("#0f172a")
 
         createNotificationChannel()
-        requestNeededPermissions()
         startMinuteMonitorService()
 
         webView = findViewById(R.id.webView)
@@ -93,6 +101,34 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+
+        startPermissionFlowWithoutOverlap()
+    }
+
+    private fun startPermissionFlowWithoutOverlap() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            checkAndPromptBatteryOptimization()
+        }
+    }
+
+    private fun checkAndPromptBatteryOptimization() {
+        if (batteryDialogOpenedThisSession || isFinishing || isDestroyed) return
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                batteryDialogOpenedThisSession = true
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+        } catch (_: Exception) {
+        }
     }
 
     private fun handleExternalUrl(url: String): Boolean {
@@ -130,22 +166,9 @@ class MainActivity : AppCompatActivity() {
             ).apply {
                 description = "Зміни графіка, аварійні та заплановані відключення"
                 enableVibration(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             nm.createNotificationChannel(alertChannel)
-        }
-    }
-
-    private fun requestNeededPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    1001
-                )
-            }
         }
     }
 
@@ -177,6 +200,7 @@ class MainActivity : AppCompatActivity() {
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)
                 .build()
